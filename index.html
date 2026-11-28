@@ -3,11 +3,277 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ParkGrid-SmartParking</title>
+    <title>ParkGrid — Smart Parking Management</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-    
-    <script src="js/script.js"></script>
+
+    <header class="top-bar py-3">
+        <div class="container-fluid px-3 px-lg-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div class="d-flex align-items-center gap-2">
+                <span class="logo-box"><i class="bi bi-p-square-fill"></i></span>
+                <div>
+                    <span class="fw-extrabold fs-5 d-block lh-1">ParkGrid</span>
+                    <small class="mono-text text-muted-dark">SMART PARKING API SYSTEM</small>
+                </div>
+            </div>
+
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <div class="api-pill d-flex align-items-center gap-2">
+                    <span class="status-dot" id="apiStatusDot"></span>
+                    <select id="apiModeSelect" class="form-select form-select-sm border-0 bg-transparent fw-bold py-0">
+                        <option value="demo">Demo API Mode</option>
+                        <option value="live">Live ASP.NET API</option>
+                    </select>
+                </div>
+                <button type="button" class="btn btn-sm btn-asphalt" data-bs-toggle="modal" data-bs-target="#apiConfigModal">
+                    <i class="bi bi-sliders"></i> Endpoint URL
+                </button>
+                <button type="button" class="btn btn-sm btn-yellow-outline" id="btnAuthModal" data-bs-toggle="modal" data-bs-target="#loginModal">
+                    <i class="bi bi-person-circle"></i> <span id="authBtnLabel">Operator Login</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container-fluid px-3 px-lg-4 py-4">
+        <div id="alertBanner" class="mb-3"></div>
+
+        <div class="hierarchy-bar p-3 mb-4">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-3">
+                    <label for="selectClient" class="form-label small fw-bold mb-1">1. Client / Operator</label>
+                    <select id="selectClient" class="form-select yellow-input"></select>
+                </div>
+                <div class="col-md-3">
+                    <label for="selectSite" class="form-label small fw-bold mb-1">2. Parking Site</label>
+                    <select id="selectSite" class="form-select yellow-input"></select>
+                </div>
+                <div class="col-md-3">
+                    <label for="selectFloor" class="form-label small fw-bold mb-1">3. Building &amp; Floor</label>
+                    <select id="selectFloor" class="form-select yellow-input"></select>
+                </div>
+                <div class="col-md-3">
+                    <div class="kpi-strip d-flex justify-content-around text-center py-2">
+                        <div>
+                            <small class="d-block mono-text">TOTAL</small>
+                            <strong class="fs-5" id="statTotalSpots">0</strong>
+                        </div>
+                        <div class="border-start border-end px-3">
+                            <small class="d-block mono-text">ACTIVE</small>
+                            <strong class="fs-5 text-amber-dark" id="statOccupiedSpots">0</strong>
+                        </div>
+                        <div>
+                            <small class="d-block mono-text">FREE</small>
+                            <strong class="fs-5 text-success" id="statFreeSpots">0</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <ul class="nav nav-pills mb-4 gap-2" id="parkingTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link yellow-tab active" data-bs-toggle="pill" data-bs-target="#tabOperations" type="button">
+                    <i class="bi bi-grid-3x3-gap me-1"></i> Live Floor &amp; Check-In
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link yellow-tab" data-bs-toggle="pill" data-bs-target="#tabRecords" type="button">
+                    <i class="bi bi-car-front me-1"></i> Active &amp; History Log
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link yellow-tab" data-bs-toggle="pill" data-bs-target="#tabHierarchy" type="button">
+                    <i class="bi bi-building-gear me-1"></i> Sites &amp; Floors Setup
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content">
+            <div class="tab-pane fade show active" id="tabOperations">
+                <div class="row g-4">
+                    <div class="col-lg-8">
+                        <div class="yellow-card p-3 p-md-4">
+                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                                <div>
+                                    <h2 class="h5 fw-extrabold mb-0" id="floorMapTitle">Floor Slot Map</h2>
+                                    <small class="text-muted">Click an open bay to select it, or click an occupied bay to check out</small>
+                                </div>
+                                <div class="d-flex gap-3 small fw-bold">
+                                    <span><span class="legend-box free"></span> Available</span>
+                                    <span><span class="legend-box occupied"></span> Occupied</span>
+                                </div>
+                            </div>
+
+                            <div class="row g-3" id="slotGridContainer"></div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-4">
+                        <div class="yellow-card p-3 p-md-4">
+                            <h3 class="h5 fw-extrabold mb-1"><i class="bi bi-box-arrow-in-right me-2"></i>Vehicle Check-In</h3>
+                            <small class="text-muted d-block mb-3 mono-text">POST /api/SmartParking/AddParking</small>
+
+                            <form id="checkInForm">
+                                <div class="mb-3">
+                                    <label for="inputVehicleNo" class="form-label small fw-bold">Vehicle Registration No.</label>
+                                    <input type="text" id="inputVehicleNo" class="form-control yellow-input text-uppercase" placeholder="e.g. WP CAB-4821" required>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="inputVehicleType" class="form-label small fw-bold">Vehicle Category</label>
+                                    <select id="inputVehicleType" class="form-select yellow-input">
+                                        <option value="Car">Car / Sedan (Rs. 150/hr)</option>
+                                        <option value="SUV">SUV / Van (Rs. 200/hr)</option>
+                                        <option value="Bike">Motorbike (Rs. 80/hr)</option>
+                                    </select>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="inputSlotNo" class="form-label small fw-bold">Selected Parking Bay</label>
+                                    <input type="text" id="inputSlotNo" class="form-control yellow-input mono-text fw-bold" placeholder="Click an open slot or type S-01" required>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="inputDriverPhone" class="form-label small fw-bold">Driver Contact</label>
+                                    <input type="text" id="inputDriverPhone" class="form-control yellow-input" placeholder="077-1234567" required>
+                                </div>
+
+                                <button type="submit" class="btn btn-asphalt w-100 py-2">
+                                    <i class="bi bi-check2-circle me-1"></i> Park Vehicle (AddParking)
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="tabRecords">
+                <div class="yellow-card p-3 p-md-4">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                        <div>
+                            <h2 class="h5 fw-extrabold mb-0">Parking Operations Log</h2>
+                            <small class="text-muted mono-text">GET /GetAllParking &bull; POST /MarExit &bull; POST /DeleteParking</small>
+                        </div>
+                        <input type="text" id="searchParkingInput" class="form-control form-control-sm yellow-input search-narrow" placeholder="Search plate number...">
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table align-middle yellow-table mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Record ID</th>
+                                    <th>Vehicle No.</th>
+                                    <th>Type</th>
+                                    <th>Bay</th>
+                                    <th>Entry Time</th>
+                                    <th>Status</th>
+                                    <th>Fee</th>
+                                    <th class="text-end">API Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="parkingTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="tabHierarchy">
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <div class="yellow-card p-3 p-md-4 h-100">
+                            <h3 class="h5 fw-extrabold mb-1">Add Parking Site</h3>
+                            <small class="text-muted d-block mb-3 mono-text">POST /api/SmartParking/AddClientSite</small>
+                            <form id="addSiteForm">
+                                <div class="mb-3">
+                                    <label for="newSiteName" class="form-label small fw-bold">Site Name</label>
+                                    <input type="text" id="newSiteName" class="form-control yellow-input" placeholder="e.g. Panadura Central Hub" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="newSiteCity" class="form-label small fw-bold">City / Zone</label>
+                                    <input type="text" id="newSiteCity" class="form-control yellow-input" placeholder="e.g. Panadura" required>
+                                </div>
+                                <button type="submit" class="btn btn-asphalt">Create Site</button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="yellow-card p-3 p-md-4 h-100">
+                            <h3 class="h5 fw-extrabold mb-1">Add Building Floor</h3>
+                            <small class="text-muted d-block mb-3 mono-text">POST /api/SmartParking/AddFloor</small>
+                            <form id="addFloorForm">
+                                <div class="mb-3">
+                                    <label for="newFloorName" class="form-label small fw-bold">Floor Label</label>
+                                    <input type="text" id="newFloorName" class="form-control yellow-input" placeholder="e.g. Level 02 - East Wing" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="newFloorCapacity" class="form-label small fw-bold">Total Parking Bays</label>
+                                    <input type="number" id="newFloorCapacity" class="form-control yellow-input" value="8" min="4" max="20" required>
+                                </div>
+                                <button type="submit" class="btn btn-asphalt">Create Floor</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div class="modal fade" id="loginModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content yellow-modal">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-extrabold">Operator Login</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <small class="text-muted d-block mb-2 mono-text">POST /api/SmartParking/login</small>
+                    <form id="operatorLoginForm">
+                        <div class="mb-2">
+                            <label for="opUsername" class="form-label small fw-bold">Username</label>
+                            <input type="text" id="opUsername" class="form-control yellow-input" value="operator1" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="opPassword" class="form-label small fw-bold">Password</label>
+                            <input type="password" id="opPassword" class="form-control yellow-input" value="1234" required>
+                        </div>
+                        <button type="submit" class="btn btn-asphalt w-100">Authenticate</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="apiConfigModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content yellow-modal">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-extrabold">FreeProject API Configuration</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <label for="baseUrlInput" class="form-label small fw-bold">ASP.NET Core Base URL</label>
+                    <input type="url" id="baseUrlInput" class="form-control yellow-input mono-text mb-2" value="https://freeprojectapi.gerasim.in/api">
+                    <small class="text-muted">Switch the top bar to <strong>Live ASP.NET API</strong> to send real HTTP requests to this endpoint.</small>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-asphalt btn-sm" data-bs-dismiss="modal" id="btnSaveApiUrl">Save URL</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/app.js"></script>
 </body>
 </html>
