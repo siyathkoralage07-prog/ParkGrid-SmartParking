@@ -1,0 +1,216 @@
+body {
+    font-family: "Plus Jakarta Sans", sans-serif;
+    background-color: #fffbeb;
+    background-image: radial-gradient(#fde68a 1px, transparent 1px);
+    background-size: 18px 18px;
+    color: #18181b;
+    margin: 0;
+    padding: 0;
+}
+
+.fw-extrabold {
+    font-weight: 800;
+}
+
+.mono-text {
+    font-family: "JetBrains Mono", monospace;
+}
+
+.text-muted-dark {
+    color: #52525b;
+}
+
+.text-amber-dark {
+    color: #b45309;
+}
+
+.top-bar {
+    background-color: #fbbf24;
+    border-bottom: 3px solid #18181b;
+}
+
+.logo-box {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background-color: #18181b;
+    color: #fbbf24;
+    display: grid;
+    place-items: center;
+    font-size: 1.3rem;
+}
+
+.api-pill {
+    background-color: #ffffff;
+    border: 2px solid #18181b;
+    border-radius: 999px;
+    padding: 4px 12px;
+    box-shadow: 2px 2px 0 #18181b;
+}
+
+.status-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background-color: #f59e0b;
+    display: inline-block;
+}
+
+.status-dot.live {
+    background-color: #16a34a;
+}
+
+.hierarchy-bar,
+.yellow-card,
+.yellow-modal {
+    background-color: #ffffff;
+    border: 2.5px solid #18181b;
+    border-radius: 20px;
+    box-shadow: 4px 4px 0 #18181b;
+}
+
+.kpi-strip {
+    background-color: #fef3c7;
+    border: 2px solid #18181b;
+    border-radius: 14px;
+}
+
+.yellow-input {
+    background-color: #fffbeb;
+    border: 2px solid #18181b;
+    border-radius: 12px;
+    color: #18181b;
+}
+
+.yellow-input:focus {
+    background-color: #ffffff;
+    border-color: #d97706;
+    box-shadow: 3px 3px 0 #fbbf24;
+}
+
+.btn-asphalt {
+    background-color: #18181b;
+    color: #fbbf24;
+    border: 2px solid #18181b;
+    border-radius: 12px;
+    font-weight: 700;
+    box-shadow: 3px 3px 0 #d97706;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.btn-asphalt:hover {
+    background-color: #27272a;
+    color: #fde047;
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0 #d97706;
+}
+
+.btn-yellow-outline {
+    background-color: #ffffff;
+    color: #18181b;
+    border: 2px solid #18181b;
+    border-radius: 12px;
+    font-weight: 700;
+}
+
+.btn-yellow-outline:hover {
+    background-color: #18181b;
+    color: #fbbf24;
+}
+
+.yellow-tab {
+    background-color: #ffffff;
+    color: #18181b;
+    border: 2px solid #18181b;
+    border-radius: 12px;
+    font-weight: 700;
+}
+
+.yellow-tab:hover {
+    background-color: #fef3c7;
+    color: #18181b;
+}
+
+.yellow-tab.active {
+    background-color: #18181b !important;
+    color: #fbbf24 !important;
+    box-shadow: 3px 3px 0 #d97706;
+}
+
+.legend-box {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border-radius: 4px;
+    vertical-align: middle;
+    margin-right: 4px;
+}
+
+.legend-box.free {
+    background-color: #fffbeb;
+    border: 2px dashed #18181b;
+}
+
+.legend-box.occupied {
+    background-color: #fbbf24;
+    border: 2px solid #18181b;
+}
+
+.parking-bay {
+    border-radius: 16px;
+    cursor: pointer;
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.parking-bay.free {
+    background-color: #fffbeb;
+    border: 2.5px dashed #52525b;
+}
+
+.parking-bay.free:hover {
+    background-color: #fef3c7;
+    border-style: solid;
+    border-color: #18181b;
+    transform: translateY(-3px);
+    box-shadow: 4px 4px 0 #18181b;
+}
+
+.parking-bay.occupied {
+    background-color: #fbbf24;
+    border: 2.5px solid #18181b;
+    box-shadow: 4px 4px 0 #18181b;
+}
+
+.parking-bay.occupied:hover {
+    background-color: #f59e0b;
+    transform: translateY(-3px);
+}
+
+.bay-code {
+    font-family: "JetBrains Mono", monospace;
+    font-weight: 800;
+    font-size: 0.85rem;
+}
+
+.exit-hint {
+    font-weight: 700;
+    color: #78350f;
+}
+
+.search-narrow {
+    max-width: 240px;
+}
+
+.yellow-table th {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #52525b;
+    border-bottom: 2px solid #18181b;
+}
+
+.yellow-alert {
+    border: 2px solid #18181b;
+    border-radius: 14px;
+    box-shadow: 3px 3px 0 #18181b;
+}
