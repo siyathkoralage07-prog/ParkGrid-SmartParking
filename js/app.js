@@ -1,3 +1,4 @@
+/* api mode and demo records */
 let apiMode = "demo";
 let apiBaseUrl = "https://freeprojectapi.gerasim.in/api";
 let currentOperator = null;
@@ -65,7 +66,9 @@ let demoParkings = [
     }
 ];
 
-const apiModeSelect = document.getElementById("apiModeSelect");
+/* dom element references */
+const btnModeDemo = document.getElementById("btnModeDemo");
+const btnModeLive = document.getElementById("btnModeLive");
 const apiStatusDot = document.getElementById("apiStatusDot");
 const baseUrlInput = document.getElementById("baseUrlInput");
 const btnSaveApiUrl = document.getElementById("btnSaveApiUrl");
@@ -78,6 +81,7 @@ const selectFloor = document.getElementById("selectFloor");
 const statTotalSpots = document.getElementById("statTotalSpots");
 const statOccupiedSpots = document.getElementById("statOccupiedSpots");
 const statFreeSpots = document.getElementById("statFreeSpots");
+const statRevenue = document.getElementById("statRevenue");
 const floorMapTitle = document.getElementById("floorMapTitle");
 const slotGridContainer = document.getElementById("slotGridContainer");
 
@@ -95,6 +99,7 @@ const addFloorForm = document.getElementById("addFloorForm");
 const operatorLoginForm = document.getElementById("operatorLoginForm");
 const authBtnLabel = document.getElementById("authBtnLabel");
 
+/* alert and time helpers */
 function showAlert(type, message) {
     alertBanner.innerHTML =
         '<div class="alert alert-' + type + ' alert-dismissible fade show py-2 px-3 mb-0 yellow-alert" role="alert">' +
@@ -112,6 +117,21 @@ function getCurrentTimeStr() {
         String(now.getMinutes()).padStart(2, "0");
 }
 
+function setApiMode(mode) {
+    apiMode = mode;
+    if (mode === "live") {
+        apiStatusDot.classList.add("live");
+        btnModeLive.classList.add("active");
+        btnModeDemo.classList.remove("active");
+    } else {
+        apiStatusDot.classList.remove("live");
+        btnModeDemo.classList.add("active");
+        btnModeLive.classList.remove("active");
+    }
+    loadClients();
+}
+
+/* api wrapper with demo fallback */
 function callParkingApi(endpoint, method, payload) {
     if (apiMode === "live") {
         const options = {
@@ -130,10 +150,8 @@ function callParkingApi(endpoint, method, payload) {
                 return response.json();
             })
             .catch(function (error) {
-                showAlert("warning", "Live API unreachable (" + error.message + "). Switched to Demo API Mode.");
-                apiMode = "demo";
-                apiModeSelect.value = "demo";
-                updateApiBadge();
+                showAlert("warning", "Live API unreachable (" + error.message + "). Switched back to Demo mode.");
+                setApiMode("demo");
                 return handleDemoEndpoint(endpoint, payload);
             });
     }
@@ -237,7 +255,7 @@ function handleDemoEndpoint(endpoint, payload) {
             floorName: "Ground Level - Bay A",
             totalSpots: 8
         });
-        return { result: true, message: "Site '" + payload.siteName + "' created with Ground Level floor.", data: newSite };
+        return { result: true, message: "Site '" + payload.siteName + "' created.", data: newSite };
     }
 
     if (endpoint === "AddFloor") {
@@ -254,14 +272,7 @@ function handleDemoEndpoint(endpoint, payload) {
     return { result: false, message: "Unknown endpoint", data: null };
 }
 
-function updateApiBadge() {
-    if (apiMode === "live") {
-        apiStatusDot.classList.add("live");
-    } else {
-        apiStatusDot.classList.remove("live");
-    }
-}
-
+/* load dropdowns and floor data */
 function loadClients() {
     callParkingApi("GetAllClients", "GET").then(function (res) {
         if (!res.result) return;
@@ -330,6 +341,7 @@ function refreshParkingData() {
     });
 }
 
+/* render floor bays and log table */
 function renderFloorGrid(allRecords) {
     const records = allRecords || demoParkings;
     const selectedFloorId = parseInt(selectFloor.value, 10);
@@ -374,24 +386,30 @@ function renderFloorGrid(allRecords) {
                 '<div class="parking-bay free p-3 text-center" data-bay="' + bayCode + '">' +
                     '<div class="d-flex justify-content-between align-items-center mb-2">' +
                         '<span class="bay-code">' + bayCode + '</span>' +
-                        '<span class="badge bg-success-subtle text-success border border-success">OPEN</span>' +
+                        '<span class="badge bg-success-subtle text-success">OPEN</span>' +
                     '</div>' +
-                    '<i class="bi bi-plus-circle fs-2 d-block mb-1 text-muted"></i>' +
-                    '<div class="fw-bold small text-muted">Available</div>' +
-                    '<small class="d-block mt-1 text-muted">Click to Select</small>' +
+                    '<i class="bi bi-plus-circle fs-2 d-block mb-1 text-ochre-dark"></i>' +
+                    '<div class="fw-bold small text-ochre-dark">Available</div>' +
+                    '<small class="d-block mt-1 text-ochre-dark">Click to Select</small>' +
                 '</div>';
         }
 
         slotGridContainer.appendChild(col);
     }
 
+    let totalCollected = 0;
+    for (let j = 0; j < records.length; j++) {
+        totalCollected += records[j].amount || 0;
+    }
+
     statTotalSpots.textContent = totalBays;
     statOccupiedSpots.textContent = occupiedCount;
     statFreeSpots.textContent = totalBays - occupiedCount;
+    statRevenue.textContent = "Rs. " + totalCollected;
 
     const freeBays = slotGridContainer.querySelectorAll(".parking-bay.free");
-    for (let j = 0; j < freeBays.length; j++) {
-        freeBays[j].addEventListener("click", function () {
+    for (let m = 0; m < freeBays.length; m++) {
+        freeBays[m].addEventListener("click", function () {
             inputSlotNo.value = this.getAttribute("data-bay");
             inputVehicleNo.focus();
         });
@@ -420,11 +438,11 @@ function renderParkingTable(allRecords) {
     for (let i = 0; i < filtered.length; i++) {
         const r = filtered[i];
         const statusBadge = r.status === "Active"
-            ? '<span class="badge bg-warning text-dark border border-dark">Active</span>'
+            ? '<span class="badge bg-warning text-dark">Active</span>'
             : '<span class="badge bg-secondary">Exited</span>';
 
         const exitButton = r.status === "Active"
-            ? '<button type="button" class="btn btn-sm btn-asphalt me-1 btn-exit-row" data-id="' + r.parkingId + '">Exit (MarExit)</button>'
+            ? '<button type="button" class="btn btn-sm btn-bronze-pill me-1 btn-exit-row" data-id="' + r.parkingId + '">Exit</button>'
             : "";
 
         const tr = document.createElement("tr");
@@ -474,6 +492,7 @@ function processVehicleExit(parkingId) {
     });
 }
 
+/* event listeners */
 checkInForm.addEventListener("submit", function (event) {
     event.preventDefault();
     const clientId = parseInt(selectClient.value, 10);
@@ -565,10 +584,12 @@ operatorLoginForm.addEventListener("submit", function (event) {
     });
 });
 
-apiModeSelect.addEventListener("change", function () {
-    apiMode = this.value;
-    updateApiBadge();
-    loadClients();
+btnModeDemo.addEventListener("click", function () {
+    setApiMode("demo");
+});
+
+btnModeLive.addEventListener("click", function () {
+    setApiMode("live");
 });
 
 btnSaveApiUrl.addEventListener("click", function () {
@@ -587,5 +608,4 @@ selectSite.addEventListener("change", function () {
 selectFloor.addEventListener("change", refreshParkingData);
 searchParkingInput.addEventListener("input", refreshParkingData);
 
-updateApiBadge();
-loadClients();
+setApiMode("demo");
